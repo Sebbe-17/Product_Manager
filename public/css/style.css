@@ -1,0 +1,130 @@
+
+/* Grundinställningar */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f3f5f8;
+    color: #333;
+    margin: 0;
+    padding: 40px 20px;
+}
+
+/* Huvudinnehåll */
+h1 {
+    text-align: center;
+    color: #243b55;
+    margin-bottom: 30px;
+}
+
+/* Behållare för formulär och tabell */
+#productForm,
+#productList {
+    max-width: 1000px;
+    margin: 0 auto;
+}
+
+/* Formulär */
+#productForm form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background-color: white;
+    padding: 25px;
+    border-radius: 10px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+}
+
+label {
+    font-weight: bold;
+    margin-top: 8px;
+}
+
+input,
+textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 15px;
+}
+
+textarea {
+    min-height: 80px;
+    resize: vertical;
+}
+
+/* Knappar */
+button {
+    cursor: pointer;
+    border: none;
+    border-radius: 6px;
+    padding: 11px 18px;
+    font-size: 15px;
+}
+
+#addProductButton {
+    display: block;
+    max-width: 1000px;
+    width: 100%;
+    margin: 15px auto 30px;
+    background-color: #243b55;
+    color: white;
+    font-weight: bold;
+}
+
+#addProductButton:hover {
+    background-color: #365575;
+}
+
+/* Produkttabell */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: white;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+}
+
+th,
+td {
+    padding: 14px;
+    text-align: left;
+    border-bottom: 1px solid #eee;
+}
+
+th {
+    background-color: #243b55;
+    color: white;
+}
+
+tr:hover {
+    background-color: #f5f7fa;
+}
+
+/* Ta bort-knappen */
+td button {
+    background-color: transparent;
+    font-size: 20px;
+    padding: 5px 10px;
+}
+
+td button:hover {
+    background-color: #ffe5e5;
+}
+
+/* Anpassning för mindre skärmar */
+@media (max-width: 600px) {
+    body {
+        padding: 20px 10px;
+    }
+
+    th,
+    td {
+        padding: 8px;
+        font-size: 13px;
+    }
+}
