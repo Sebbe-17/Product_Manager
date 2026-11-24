@@ -57,7 +57,9 @@ function addProductToTable(product) {
 
     const cell = document.createElement('td');
     const button = document.createElement('button');
-    button.textContent = 'Ta bort';
+    button.textContent = '🗑️';
+    button.title = 'Ta bort produkt';
+    button.setAttribute('aria-label', 'Ta bort produkt');
     button.addEventListener('click', () => deleteProduct(product.id));
 
     cell.appendChild(button);
