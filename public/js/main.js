@@ -26,6 +26,9 @@ function createInput(label, id, type = 'text') {
     if (type !== 'textarea') {
         input.type = type;
     }
+    if (type === 'number') {
+    input.step = '0.01';
+}
 
     form.append(labelElement, input);
     return input;
