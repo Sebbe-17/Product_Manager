@@ -1,58 +1,45 @@
 import express from "express";
+import db from "../db/database.js";
 
 const app = express();
-
-
-// Array
-let products = [
-    {
-        id: 1,
-        name: "Svart T-Shirt",
-        sku: "TSH-001",
-        price: 199,
-        description: "Svart T-shirt i bomull"
-    },
-    {
-        id: 2,
-        name: "Vit T-Shirt",
-        sku: "TSH-002",
-        price: 199,
-        description: "Vit T-shirt i bomull"
-    },
-    {
-        id: 3,
-        name: "Blå Hoodie",
-        sku: "HOD-001",
-        price: 499,
-        description: "Blå hoodie med huva"
-    }
-];
-
 const port = process.env.PORT || 8000;
 
-// middleware
+// Middleware
 app.use(express.static("public"));
 app.use(express.json());
 
-// Endpoint
+// databas
 app.get("/api/products", (req, res) => {
-  res.json(products);
+    const products = db.prepare(
+        "SELECT * FROM products"
+    ).all();
+
+    res.json(products);
 });
 
 app.post("/api/products", (req, res) => {
-    const newProduct = {
-        id: Date.now(),
-        name: req.body.name,
-        sku: req.body.sku,
-        price: req.body.price,
-        description: req.body.description
-    };
+    const { name, sku, price, description } = req.body;
 
-    products.push(newProduct);
+    if (!name || !sku || !description ||
+        !Number.isFinite(price) || price <= 0) {
+        return res.status(400).json({
+            error: "Kontrollera att alla fält är ifyllda och priset är större än 0."
+        });
+    }
+
+    const result = db.prepare(`
+        INSERT INTO products (name, sku, price, description)
+        VALUES (?, ?, ?, ?)
+    `).run(name, sku, price, description);
+
+    const newProduct = db.prepare(
+        "SELECT * FROM products WHERE id = ?"
+    ).get(result.lastInsertRowid);
 
     res.status(201).json(newProduct);
 });
 
+
 app.listen(port, () => {
-  console.log(`Server running at http://localhost:${port}`);
+    console.log(`Server running at http://localhost:${port}`);
 });
