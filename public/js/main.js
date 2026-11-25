@@ -1,4 +1,4 @@
-// Hämta HTML-element
+// HTML
 
 const productForm = document.getElementById('productForm');
 const productList = document.getElementById('productList');
@@ -8,7 +8,7 @@ const form = document.createElement('form');
 productForm.appendChild(form);
 
 
-// Skapa formulär
+// Formulär
 
 function createInput(label, id, type = 'text') {
     const input = document.createElement(
@@ -40,7 +40,7 @@ const skuInput = createInput('SKU', 'sku');
 const descriptionInput = createInput('Beskrivning', 'description', 'textarea');
 
 
-// Skapa tabell
+// Tabell
 
 const table = document.createElement('table');
 const tbody = document.createElement('tbody');
@@ -59,7 +59,7 @@ table.append(thead, tbody);
 productList.appendChild(table);
 
 
-// hantera produkter
+// Produkter
 
 function addProductToTable(product) {
     const row = document.createElement('tr');
@@ -187,7 +187,7 @@ async function deleteProduct(id) {
 }
 
 
-// Hämta produkter från db
+// db
 
 async function loadProducts() {
     try {
@@ -210,5 +210,4 @@ async function loadProducts() {
 }
 
 
-// Start
 loadProducts();
