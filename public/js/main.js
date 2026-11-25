@@ -1,27 +1,34 @@
+// Hämta HTML-element
 
 const productForm = document.getElementById('productForm');
 const productList = document.getElementById('productList');
 const addProductButton = document.getElementById('addProductButton');
 
-// Skapa formulär
 const form = document.createElement('form');
 productForm.appendChild(form);
 
-// Skapa formulärfält
+
+// Skapa formulär
+
 function createInput(label, id, type = 'text') {
-    const element = document.createElement(type === 'textarea' ? 'textarea' : 'input');
+    const input = document.createElement(
+        type === 'textarea' ? 'textarea' : 'input'
+    );
+
     const labelElement = document.createElement('label');
 
     labelElement.textContent = label;
     labelElement.htmlFor = id;
-    element.id = id;
-    if (type !== 'textarea') {
-      element.type = type;
-    }
-    element.placeholder = label;
 
-    form.append(labelElement, element);
-    return element;
+    input.id = id;
+    input.placeholder = label;
+
+    if (type !== 'textarea') {
+        input.type = type;
+    }
+
+    form.append(labelElement, input);
+    return input;
 }
 
 const nameInput = createInput('Produktnamn', 'name');
@@ -29,15 +36,18 @@ const priceInput = createInput('Pris', 'price', 'number');
 const skuInput = createInput('SKU', 'sku');
 const descriptionInput = createInput('Beskrivning', 'description', 'textarea');
 
+
 // Skapa tabell
+
 const table = document.createElement('table');
-const thead = document.createElement('thead');
 const tbody = document.createElement('tbody');
+
+const thead = document.createElement('thead');
 const headerRow = document.createElement('tr');
 
-['Produktnamn', 'Pris', 'SKU', 'Beskrivning', 'Åtgärder'].forEach(text => {
+['Produktnamn', 'Pris', 'SKU', 'Beskrivning', 'Åtgärder'].forEach(title => {
     const th = document.createElement('th');
-    th.textContent = text;
+    th.textContent = title;
     headerRow.appendChild(th);
 });
 
@@ -45,67 +55,116 @@ thead.appendChild(headerRow);
 table.append(thead, tbody);
 productList.appendChild(table);
 
-// Lägg till produkt i tabellen
+
+// hantera produkter
+
 function addProductToTable(product) {
     const row = document.createElement('tr');
     row.dataset.id = product.id;
 
     [product.name, product.price, product.sku, product.description].forEach(value => {
-        const td = document.createElement('td');
-        td.textContent = value;
-        row.appendChild(td);
+        const cell = document.createElement('td');
+        cell.textContent = value;
+        row.appendChild(cell);
     });
 
-    const cell = document.createElement('td');
-    const button = document.createElement('button');
-    button.textContent = '🗑️';
-    button.title = 'Ta bort produkt';
-    button.setAttribute('aria-label', 'Ta bort produkt');
-    button.addEventListener('click', () => deleteProduct(product.id));
+    const actions = document.createElement('td');
 
-    cell.appendChild(button);
-    row.appendChild(cell);
+    const editButton = document.createElement('button');
+    editButton.type = 'button';
+    editButton.textContent = '✏️';
+    editButton.title = 'Redigera produkt';
+    editButton.addEventListener('click', () => editProduct(product));
+
+    const deleteButton = document.createElement('button');
+    deleteButton.type = 'button';
+    deleteButton.textContent = '🗑️';
+    deleteButton.title = 'Ta bort produkt';
+    deleteButton.addEventListener('click', () => deleteProduct(product.id));
+
+    actions.append(editButton, deleteButton);
+    row.appendChild(actions);
     tbody.appendChild(row);
 }
 
-// Lägg till produkt
-addProductButton.addEventListener('click', async () => {
-    const product = {
+
+function getFormData() {
+    return {
         name: nameInput.value.trim(),
         price: Number(priceInput.value),
         sku: skuInput.value.trim(),
         description: descriptionInput.value.trim()
     };
+}
 
-    if (!product.name || !product.sku || !product.description ||
-        !Number.isFinite(product.price) || product.price <= 0) {
+function validateProduct(product) {
+    if (
+        !product.name ||
+        !product.sku ||
+        !product.description ||
+        !Number.isFinite(product.price) ||
+        product.price <= 0
+    ) {
         alert('Fyll i alla fält och ange ett pris större än 0.');
-        return;
+        return false;
     }
 
+    return true;
+}
+
+
+addProductButton.addEventListener('click', async () => {
+    const product = getFormData();
+
+    if (!validateProduct(product)) return;
+
+    const editId = form.dataset.editId;
+
     try {
-        const response = await fetch('/api/products', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(product)
-        });
+        const response = await fetch(
+            editId ? `/api/products/${editId}` : '/api/products',
+            {
+                method: editId ? 'PUT' : 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(product)
+            }
+        );
 
-        if (!response.ok) throw new Error('Kunde inte lägga till produkten.');
+        if (!response.ok) {
+            throw new Error('Kunde inte spara produkten.');
+        }
 
-        addProductToTable(await response.json());
+        const savedProduct = await response.json();
+
+        if (editId) {
+            await loadProducts();
+        } else {
+            addProductToTable(savedProduct);
+        }
+
         form.reset();
+        delete form.dataset.editId;
+        addProductButton.textContent = 'Lägg till produkt';
 
     } catch (error) {
         console.error(error);
-        alert('Ett fel uppstod när produkten skulle läggas till.');
+        alert('Ett fel uppstod när produkten skulle sparas.');
     }
 });
 
-// Radera produkt
+
+function editProduct(product) {
+    nameInput.value = product.name;
+    priceInput.value = product.price;
+    skuInput.value = product.sku;
+    descriptionInput.value = product.description;
+
+    form.dataset.editId = product.id;
+    addProductButton.textContent = 'Spara ändringar';
+}
+
 async function deleteProduct(id) {
-    if (!confirm('Vill du verkligen ta bort produkten?')) {
-        return;
-    }
+    if (!confirm('Vill du verkligen ta bort produkten?')) return;
 
     try {
         const response = await fetch(`/api/products/${id}`, {
@@ -116,15 +175,37 @@ async function deleteProduct(id) {
             throw new Error('Kunde inte ta bort produkten.');
         }
 
-        // Ta bort produktraden från tabellen
-        const row = tbody.querySelector(`tr[data-id="${id}"]`);
-
-        if (row) {
-            row.remove();
-        }
+        tbody.querySelector(`tr[data-id="${id}"]`)?.remove();
 
     } catch (error) {
         console.error(error);
         alert('Ett fel uppstod när produkten skulle tas bort.');
     }
 }
+
+
+// Hämta produkter från db
+
+async function loadProducts() {
+    try {
+        const response = await fetch('/api/products');
+
+        if (!response.ok) {
+            throw new Error('Kunde inte hämta produkter.');
+        }
+
+        const products = await response.json();
+
+        tbody.innerHTML = '';
+
+        products.forEach(addProductToTable);
+
+    } catch (error) {
+        console.error(error);
+        alert('Ett fel uppstod när produkterna skulle hämtas.');
+    }
+}
+
+
+// Start
+loadProducts();

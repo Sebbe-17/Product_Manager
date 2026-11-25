@@ -39,6 +39,39 @@ app.post("/api/products", (req, res) => {
     res.status(201).json(newProduct);
 });
 
+
+ // Uppdatera en produkt
+app.put("/api/products/:id", (req, res) => {
+    const id = req.params.id;
+    const { name, sku, price, description } = req.body;
+
+    if (!name || !sku || !description ||
+        !Number.isFinite(price) || price <= 0) {
+        return res.status(400).json({
+            error: "Kontrollera att alla fält är ifyllda och priset är större än 0."
+        });
+    }
+
+    const result = db.prepare(`
+        UPDATE products
+        SET name = ?, sku = ?, price = ?, description = ?
+        WHERE id = ?
+    `).run(name, sku, price, description, id);
+
+    if (result.changes === 0) {
+        return res.status(404).json({
+            error: "Produkten hittades inte."
+        });
+    }
+
+    const updatedProduct = db.prepare(
+        "SELECT * FROM products WHERE id = ?"
+    ).get(id);
+
+    res.json(updatedProduct);
+});
+
+
 // Ta bort en produkt
 app.delete("/api/products/:id", (req, res) => {
     const id = req.params.id;
