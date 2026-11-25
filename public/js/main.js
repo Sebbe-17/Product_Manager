@@ -48,6 +48,7 @@ productList.appendChild(table);
 // Lägg till produkt i tabellen
 function addProductToTable(product) {
     const row = document.createElement('tr');
+    row.dataset.id = product.id;
 
     [product.name, product.price, product.sku, product.description].forEach(value => {
         const td = document.createElement('td');
@@ -99,3 +100,31 @@ addProductButton.addEventListener('click', async () => {
         alert('Ett fel uppstod när produkten skulle läggas till.');
     }
 });
+
+// Radera produkt
+async function deleteProduct(id) {
+    if (!confirm('Vill du verkligen ta bort produkten?')) {
+        return;
+    }
+
+    try {
+        const response = await fetch(`/api/products/${id}`, {
+            method: 'DELETE'
+        });
+
+        if (!response.ok) {
+            throw new Error('Kunde inte ta bort produkten.');
+        }
+
+        // Ta bort produktraden från tabellen
+        const row = tbody.querySelector(`tr[data-id="${id}"]`);
+
+        if (row) {
+            row.remove();
+        }
+
+    } catch (error) {
+        console.error(error);
+        alert('Ett fel uppstod när produkten skulle tas bort.');
+    }
+}
