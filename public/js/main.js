@@ -22,6 +22,7 @@ function createInput(label, id, type = 'text') {
 
     input.id = id;
     input.placeholder = label;
+    input.required = true;
 
     if (type !== 'textarea') {
         input.type = type;

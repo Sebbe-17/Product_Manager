@@ -20,8 +20,12 @@ app.get("/api/products", (req, res) => {
 app.post("/api/products", (req, res) => {
     const { name, sku, price, description } = req.body;
 
-    if (!name || !sku || !description ||
-        !Number.isFinite(price) || price <= 0) {
+    if (
+        typeof name !== "string" || !name.trim() ||
+        typeof sku !== "string" || !sku.trim() ||
+        typeof description !== "string" || !description.trim() ||
+        !Number.isFinite(price) || price <= 0
+    ) {
         return res.status(400).json({
             error: "Kontrollera att alla fält är ifyllda och priset är större än 0."
         });
@@ -45,8 +49,12 @@ app.put("/api/products/:id", (req, res) => {
     const id = req.params.id;
     const { name, sku, price, description } = req.body;
 
-    if (!name || !sku || !description ||
-        !Number.isFinite(price) || price <= 0) {
+    if (
+        typeof name !== "string" || !name.trim() ||
+        typeof sku !== "string" || !sku.trim() ||
+        typeof description !== "string" || !description.trim() ||
+        !Number.isFinite(price) || price <= 0
+    ) {
         return res.status(400).json({
             error: "Kontrollera att alla fält är ifyllda och priset är större än 0."
         });
