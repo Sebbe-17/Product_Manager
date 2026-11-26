@@ -9,7 +9,7 @@ productForm.appendChild(form);
 
 
 // Formulär
-
+// 1.
 function createInput(label, id, type = 'text') {
     const input = document.createElement(
         type === 'textarea' ? 'textarea' : 'input'
@@ -36,6 +36,7 @@ function createInput(label, id, type = 'text') {
     return input;
 }
 
+// 2.
 const nameInput = createInput('Produktnamn', 'name');
 const priceInput = createInput('Pris', 'price', 'number');
 const skuInput = createInput('SKU', 'sku');
@@ -64,7 +65,7 @@ productList.appendChild(table);
 
 
 // Produkter
-
+// 1. 
 function addProductToTable(product) {
     const row = document.createElement('tr');
     row.dataset.id = product.id;
@@ -94,7 +95,7 @@ function addProductToTable(product) {
     tbody.appendChild(row);
 }
 
-
+// 2.
 function getFormData() {
     return {
         name: nameInput.value.trim(),
@@ -105,7 +106,7 @@ function getFormData() {
 }
 
 
-
+// 3.
 form.addEventListener('submit', async (event) => {
     event.preventDefault();
 
@@ -145,7 +146,7 @@ form.addEventListener('submit', async (event) => {
     }
 });
 
-
+// 4.
 function editProduct(product) {
     nameInput.value = product.name;
     priceInput.value = product.price;
@@ -156,6 +157,7 @@ function editProduct(product) {
     addProductButton.textContent = 'Spara ändringar';
 }
 
+// 5.
 async function deleteProduct(id) {
     if (!confirm('Vill du verkligen ta bort produkten?')) return;
 

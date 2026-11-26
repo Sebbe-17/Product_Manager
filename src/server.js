@@ -4,11 +4,12 @@ import db from "../db/database.js";
 const app = express();
 const port = process.env.PORT || 8000;
 
-// Middleware
+
 app.use(express.static("public"));
 app.use(express.json());
 
-// databas
+
+// 1.
 app.get("/api/products", (req, res) => {
     const products = db.prepare(
         "SELECT * FROM products"
@@ -17,6 +18,7 @@ app.get("/api/products", (req, res) => {
     res.json(products);
 });
 
+// 2.
 app.post("/api/products", (req, res) => {
     const { name, sku, price, description } = req.body;
 
@@ -44,7 +46,7 @@ app.post("/api/products", (req, res) => {
 });
 
 
- // Uppdatera en produkt
+// 3.
 app.put("/api/products/:id", (req, res) => {
     const id = req.params.id;
     const { name, sku, price, description } = req.body;
@@ -80,7 +82,7 @@ app.put("/api/products/:id", (req, res) => {
 });
 
 
-// Ta bort en produkt
+// 4.
 app.delete("/api/products/:id", (req, res) => {
     const id = req.params.id;
 
@@ -96,6 +98,7 @@ app.delete("/api/products/:id", (req, res) => {
 
     res.status(204).send();
 });
+
 
 app.listen(port, () => {
     console.log(`Server running at http://localhost:${port}`);
