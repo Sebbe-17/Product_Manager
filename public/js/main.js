@@ -28,7 +28,8 @@ function createInput(label, id, type = 'text') {
         input.type = type;
     }
     if (type === 'number') {
-    input.step = '0.01';
+        input.step = '0.01';
+        input.min = '0.01';
 }
 
     form.append(labelElement, input);
@@ -39,6 +40,8 @@ const nameInput = createInput('Produktnamn', 'name');
 const priceInput = createInput('Pris', 'price', 'number');
 const skuInput = createInput('SKU', 'sku');
 const descriptionInput = createInput('Beskrivning', 'description', 'textarea');
+form.appendChild(addProductButton);
+addProductButton.type = 'submit';
 
 
 // Tabell
@@ -49,7 +52,7 @@ const tbody = document.createElement('tbody');
 const thead = document.createElement('thead');
 const headerRow = document.createElement('tr');
 
-['Produktnamn', 'Pris', 'SKU', 'Beskrivning', 'Åtgärder'].forEach(title => {
+['Produktnamn', 'SKU', 'Pris', 'Åtgärder'].forEach(title => {
     const th = document.createElement('th');
     th.textContent = title;
     headerRow.appendChild(th);
@@ -66,7 +69,7 @@ function addProductToTable(product) {
     const row = document.createElement('tr');
     row.dataset.id = product.id;
 
-    [product.name, product.price, product.sku, product.description].forEach(value => {
+    [product.name, product.sku, product.price].forEach(value => {
         const cell = document.createElement('td');
         cell.textContent = value;
         row.appendChild(cell);
@@ -101,27 +104,12 @@ function getFormData() {
     };
 }
 
-function validateProduct(product) {
-    if (
-        !product.name ||
-        !product.sku ||
-        !product.description ||
-        !Number.isFinite(product.price) ||
-        product.price <= 0
-    ) {
-        alert('Fyll i alla fält och ange ett pris större än 0.');
-        return false;
-    }
-
-    return true;
-}
 
 
-addProductButton.addEventListener('click', async () => {
+form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+
     const product = getFormData();
-
-    if (!validateProduct(product)) return;
-
     const editId = form.dataset.editId;
 
     try {
@@ -135,7 +123,8 @@ addProductButton.addEventListener('click', async () => {
         );
 
         if (!response.ok) {
-            throw new Error('Kunde inte spara produkten.');
+            const errorData = await response.json();
+            throw new Error(errorData.error || 'Kunde inte spara produkten.');
         }
 
         const savedProduct = await response.json();
@@ -188,7 +177,7 @@ async function deleteProduct(id) {
 }
 
 
-// db
+// api
 
 async function loadProducts() {
     try {
