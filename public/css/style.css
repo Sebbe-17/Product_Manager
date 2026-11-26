@@ -105,7 +105,7 @@ tr:hover {
     background-color: #f5f7fa;
 }
 
-/* Ta bort-knappen */
+/* Åtgärdsknappar i produkttabellen */
 td button {
     background-color: transparent;
     font-size: 20px;
@@ -126,5 +126,9 @@ td button:hover {
     td {
         padding: 8px;
         font-size: 13px;
+    }
+    
+    #productList {
+        overflow-x: auto;
     }
 }

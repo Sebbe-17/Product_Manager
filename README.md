@@ -3,9 +3,9 @@ Denna Readme-fil har skapats med hjälp av AI för att spara tid.
 
 ## Om projektet
 
-Product Manager är ett backend-projekt där syftet är att utveckla ett Web API för att hantera produkter.
+Product Manager är ett webbprojekt där syftet är att utveckla ett Web API för att hantera produkter genom ett användargränssnitt.
 
-Applikationen gör det möjligt att lägga till, visa och ta bort produkter genom ett användargränssnitt som kommunicerar med backend via ett Web API.
+Applikationen gör det möjligt att lägga till, visa, redigera och ta bort produkter genom ett användargränssnitt som kommunicerar med backend via ett Web API.
 
 Backend är utvecklad med JavaScript och Express och använder SQLite som databas för att lagra produktinformation.
 
@@ -36,6 +36,8 @@ Varje produkt innehåller följande information:
 
 Projektet använder följande tekniker:
 
+- **HTML** – Struktur för användargränssnittet.
+- **CSS** – Styling och layout för användargränssnittet.
 - **JavaScript** – Programmeringsspråk.
 - **Node.js** – Körmiljö för JavaScript på serversidan.
 - **Express** – Ramverk för att bygga backend och Web API.
@@ -48,7 +50,6 @@ Projektet använder följande tekniker:
 | HTTP-metod | Endpoint | Funktion |
 |---|---|---|
 | GET | `/api/products` | Hämtar alla produkter |
-| GET | `/api/products/:id` | Hämtar en specifik produkt |
 | POST | `/api/products` | Skapar en ny produkt |
 | PUT | `/api/products/:id` | Uppdaterar en befintlig produkt |
 | DELETE | `/api/products/:id` | Tar bort en produkt |
@@ -85,6 +86,7 @@ Produktens namn, SKU, pris och beskrivning sparas i databasen.
 
    ```bash
    npm start
+   npm run dev
    ```
 
 ## Versionshantering
